@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legend Shadow | ليجند شادو</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --color-deep: #021620;
+            --color-black: #000000;
+            --color-dark: #010A08;
+            --color-primary: #167488;
+            --color-secondary: #0B5667;
+            --color-glow: #00d4ff;
+        }
+
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background: var(--color-black);
+            font-family: 'Cairo', sans-serif;
+            color: white;
+        }
+
+        .font-tech {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(22, 116, 136, 0.8),
+                0 0 20px rgba(22, 116, 136, 0.5),
+                0 0 30px rgba(22, 116, 136, 0.3);
+        }
+
+        .neon-border {
+            box-shadow: 0 0 20px rgba(22, 116, 136, 0.5),
+                inset 0 0 20px rgba(22, 116, 136, 0.1);
+        }
+
+        .glass-panel {
+            background: rgba(2, 22, 32, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(22, 116, 136, 0.3);
+        }
+
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% {
+                clip: rect(12px, 9999px, 52px, 0);
+            }
+
+            20% {
+                clip: rect(65px, 9999px, 91px, 0);
+            }
+
+            40% {
+                clip: rect(26px, 9999px, 6px, 0);
+            }
+
+            60% {
+                clip: rect(82px, 9999px, 44px, 0);
+            }
+
+            80% {
+                clip: rect(34px, 9999px, 71px, 0);
+            }
+
+            100% {
+                clip: rect(9px, 9999px, 95px, 0);
+            }
+        }
+
+        @keyframes glitch-anim2 {
+            0% {
+                clip: rect(65px, 9999px, 99px, 0);
+            }
+
+            20% {
+                clip: rect(12px, 9999px, 33px, 0);
+            }
+
+            40% {
+                clip: rect(89px, 9999px, 11px, 0);
+            }
+
+            60% {
+                clip: rect(23px, 9999px, 66px, 0);
+            }
+
+            80% {
+                clip: rect(56px, 9999px, 22px, 0);
+            }
+
+            100% {
+                clip: rect(78px, 9999px, 88px, 0);
+            }
+        }
+
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.3;
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .hexagon {
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #167488, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .scroll-indicator {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #167488);
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .character-container {
+            position: relative;
+            filter: drop-shadow(0 0 30px rgba(22, 116, 136, 0.5));
+        }
+
+        .particle {
+            position: absolute;
+            background: #167488;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 3D Background Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Scanline Effect -->
+    <div class="scanline"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-cyan-900/30">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <img src="https://mayorstudio.xyz/i/MAdT/file_00000000ee4071f4a51478bb3dcacf02.png" alt="Logo"
+                    class="h-12 w-auto drop-shadow-[0_0_15px_rgba(22,116,136,0.8)]">
+                <span class="font-tech text-2xl font-bold text-cyan-400 tracking-wider">LEGEND SHADOW</span>
+            </div>
+            <div class="hidden md:flex gap-8">
+                <a href="#home" class="nav-link text-cyan-100 hover:text-cyan-400 transition-colors">الرئيسية</a>
+                <a href="#about" class="nav-link text-cyan-100 hover:text-cyan-400 transition-colors">من نحن</a>
+                <a href="#content" class="nav-link text-cyan-100 hover:text-cyan-400 transition-colors">المحتوى</a>
+                <a href="#games" class="nav-link text-cyan-100 hover:text-cyan-400 transition-colors">الألعاب</a>
+                <a href="#contact" class="nav-link text-cyan-100 hover:text-cyan-400 transition-colors">تواصل معنا</a>
+            </div>
+            <button class="md:hidden text-cyan-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                    </path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center content-layer">
+        <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div class="text-right space-y-6" data-aos="fade-left">
+                <div
+                    class="inline-block px-4 py-2 rounded-full border border-cyan-500/30 bg-cyan-900/20 text-cyan-400 text-sm mb-4">
+                    مرحباً بك في عالمنا
+                </div>
+                <h1 class="text-5xl md:text-7xl font-black font-tech leading-tight glitch" data-text="ليجند شادو">
+                    <span class="gradient-text">ليجند شادو</span>
+                </h1>
+                <h2 class="text-2xl md:text-3xl text-cyan-200 font-bold">
+                    حيث تولد الأساطير في الظلال الرقمية
+                </h2>
+                <p class="text-cyan-100/80 text-lg leading-relaxed max-w-lg mr-auto">
+                    نحن صناع محتوى الألعاب والتحديات. نصنع تجارب فريدة تجمع بين الإثارة والإبداع في عالم الألعاب
+                    العشوائية والمغامرات الرقمية.
+                </p>
+                <div class="flex gap-4 pt-4">
+                    <a href="#footer"
+                        class="px-8 py-4 bg-gradient-to-r from-cyan-700 to-cyan-600 rounded-lg font-bold text-white hover:from-cyan-600 hover:to-cyan-500 transition-all transform hover:scale-105 neon-border inline-block text-center">
+                        اكتشف المزيد
+                    </a>
+                    <a href="https://www.tiktok.com/@legendshadow51" target="_blank"
+                        class="px-8 py-4 border-2 border-cyan-600 rounded-lg font-bold text-cyan-400 hover:bg-cyan-900/30 transition-all inline-block text-center">
+                        شاهد أحدث الفيديوهات
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative flex justify-center" data-aos="fade-right">
+                <div class="character-container floating">
+                    <div class="absolute inset-0 bg-cyan-500/20 blur-3xl rounded-full"></div>
+                    <img src="https://mayorstudio.xyz/i/Hq7s/file_00000000112c720ab0477a9251f70dfc.png"
+                        alt="Legend Shadow Character"
+                        class="relative z-10 w-full max-w-md drop-shadow-2xl transform hover:scale-105 transition-transform duration-500">
+
+                    <!-- Decorative Elements -->
+                    <div
+                        class="absolute -top-10 -right-10 w-32 h-32 border-2 border-cyan-500/30 rounded-full animate-pulse">
+                    </div>
+                    <div class="absolute -bottom-5 -left-5 w-24 h-24 border border-cyan-400/50 rotate-45"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 scroll-indicator">
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3">
+                </path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="relative py-32 content-layer">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="md:col-span-2 space-y-6">
+                    <h2 class="text-4xl md:text-5xl font-bold font-tech text-cyan-400 mb-8">من نحن؟</h2>
+                    <div
+                        class="glass-panel p-8 rounded-2xl space-y-4 transform hover:scale-[1.02] transition-transform">
+                        <p class="text-xl leading-relaxed text-cyan-50">
+                            نحن <span class="text-cyan-400 font-bold">ليجند شادو</span>، فريق من صناع المحتوى والمنتجين
+                            المتحمسين لعالم الألعاب والترفيه الرقمي.
+                        </p>
+                        <p class="text-lg text-cyan-100/80 leading-relaxed">
+                            نختص في إنتاج محتوى الألعاب العشوائية، التحديات المثيرة، والمغامرات الرقمية الفريدة. هدفنا
+                            هو إنشاء تجارب ترفيهية لا تُنسى تجمع بين الإبداع والتفاعل المجتمعي.
+                        </p>
+                        <div class="grid grid-cols-2 gap-4 pt-6">
+                            <div class="text-center p-4 bg-cyan-900/30 rounded-lg border border-cyan-700/30">
+                                <div class="text-3xl font-bold text-cyan-400 mb-2">+100</div>
+                                <div class="text-sm text-cyan-200">فيديو منشور</div>
+                            </div>
+                            <div class="text-center p-4 bg-cyan-900/30 rounded-lg border border-cyan-700/30">
+                                <div class="text-3xl font-bold text-cyan-400 mb-2">1590</div>
+                                <div class="text-sm text-cyan-200">متابع</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="glass-panel p-6 rounded-2xl border-l-4 border-cyan-500">
+                        <h3 class="text-xl font-bold text-cyan-400 mb-3">ألعاب عشوائية</h3>
+                        <p class="text-cyan-100/70">نستكشف ألعاباً متنوعة من مختلف الأنواع والمنصات</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl border-l-4 border-cyan-500">
+                        <h3 class="text-xl font-bold text-cyan-400 mb-3">تحديات مثيرة</h3>
+                        <p class="text-cyan-100/70">تحديات صعبة وممتعة تختبر مهارات اللاعبين</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl border-l-4 border-cyan-500">
+                        <h3 class="text-xl font-bold text-cyan-400 mb-3">محتوى حصري</h3>
+                        <p class="text-cyan-100/70">إنتاجات أصلية وفريدة من نوعها</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Content Categories -->
+    <section id="content" class="relative py-32 content-layer bg-gradient-to-b from-transparent to-cyan-950/20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold font-tech text-center text-cyan-400 mb-16">تصنيفات المحتوى</h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="group relative h-96 perspective-1000">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-br from-cyan-900/80 to-black/90 rounded-2xl transform transition-transform duration-500 group-hover:rotate-y-12 border border-cyan-500/30 overflow-hidden">
+                        <div
+                            class="absolute inset-0 bg-[url('https://mayorstudio.xyz/i/MAdT/file_00000000ee4071f4a51478bb3dcacf02.png')] bg-cover bg-center opacity-20 group-hover:opacity-30 transition-opacity">
+                        </div>
+                        <div class="relative h-full flex flex-col justify-end p-8">
+                            <div class="w-16 h-16 mb-4 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-2">ألعاب الفيديو</h3>
+                            <p class="text-cyan-200/70">تغطية شاملة لأحدث الألعاب والكلاسيكية</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="group relative h-96 perspective-1000">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-br from-cyan-800/80 to-black/90 rounded-2xl transform transition-transform duration-500 group-hover:scale-105 border border-cyan-500/30 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-cyan-900/50 to-transparent"></div>
+                        <div class="relative h-full flex flex-col justify-end p-8">
+                            <div class="w-16 h-16 mb-4 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-2">التحديات</h3>
+                            <p class="text-cyan-200/70">تحديات صعبة وممتعة مع الجمهور</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="group relative h-96 perspective-1000">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-br from-cyan-700/80 to-black/90 rounded-2xl transform transition-transform duration-500 group-hover:-rotate-y-12 border border-cyan-500/30 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-cyan-900/50 to-transparent"></div>
+                        <div class="relative h-full flex flex-col justify-end p-8">
+                            <div class="w-16 h-16 mb-4 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-2">المجتمع</h3>
+                            <p class="text-cyan-200/70">تفاعل مباشر مع المتابعين والمشجعين</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Games -->
+    <section id="games" class="relative py-32 content-layer">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold font-tech text-center text-cyan-400 mb-4">أحدث الألعاب</h2>
+            <p class="text-center text-cyan-200/60 mb-16">استكشف عالمنا من الألعاب المتنوعة</p>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Game Cards with Hexagon Shape -->
+                <div
+                    class="hexagon bg-gradient-to-br from-cyan-900 to-black p-1 transform hover:scale-110 transition-transform cursor-pointer group">
+                    <div class="hexagon bg-[#021620] h-full flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-4xl mb-3 group-hover:text-cyan-400 transition-colors">🎮</div>
+                        <h4 class="font-bold text-cyan-100">Roblox</h4>
+                        <p class="text-xs text-cyan-400/60 mt-2">مغامرات لا نهائية</p>
+                    </div>
+                </div>
+
+                <div
+                    class="hexagon bg-gradient-to-br from-cyan-800 to-black p-1 transform hover:scale-110 transition-transform cursor-pointer group">
+                    <div class="hexagon bg-[#021620] h-full flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-4xl mb-3 group-hover:text-cyan-400 transition-colors">⚔️</div>
+                        <h4 class="font-bold text-cyan-100">Minecraft</h4>
+                        <p class="text-xs text-cyan-400/60 mt-2">عوالم مفتوحة</p>
+                    </div>
+                </div>
+
+                <div
+                    class="hexagon bg-gradient-to-br from-cyan-700 to-black p-1 transform hover:scale-110 transition-transform cursor-pointer group">
+                    <div class="hexagon bg-[#021620] h-full flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-4xl mb-3 group-hover:text-cyan-400 transition-colors">🏎️</div>
+                        <h4 class="font-bold text-cyan-100">سباق السيارات</h4>
+                        <p class="text-xs text-cyan-400/60 mt-2">سرعة وإثارة</p>
+                    </div>
+                </div>
+
+                <div
+                    class="hexagon bg-gradient-to-br from-cyan-600 to-black p-1 transform hover:scale-110 transition-transform cursor-pointer group">
+                    <div class="hexagon bg-[#021620] h-full flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-4xl mb-3 group-hover:text-cyan-400 transition-colors">🎯</div>
+                        <h4 class="font-bold text-cyan-100">ألعاب الرماية</h4>
+                        <p class="text-xs text-cyan-400/60 mt-2">تحديات دقة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="relative py-32 content-layer overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-cyan-900/20 to-transparent"></div>
+        <div class="container mx-auto px-6 relative">
+            <div
+                class="glass-panel rounded-3xl p-12 text-center max-w-4xl mx-auto border border-cyan-500/30 neon-border">
+                <h2 class="text-4xl md:text-5xl font-bold font-tech text-cyan-400 mb-6">انضم إلى رحلتنا</h2>
+                <p class="text-xl text-cyan-100/80 mb-8">كن جزءاً من مجتمع ليجند شادو وتابع أحدث المغامرات والتحديات</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button
+                        class="px-8 py-4 bg-cyan-600 hover:bg-cyan-500 rounded-lg font-bold text-white transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(22,116,136,0.5)]">
+                        اشترك الآن
+                    </button>
+                    <button
+                        class="px-8 py-4 border-2 border-cyan-600 hover:bg-cyan-900/30 rounded-lg font-bold text-cyan-400 transition-all">
+                        تابعنا على يوتيوب
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer" class="relative content-layer bg-[#010A08] border-t border-cyan-900/30 pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div class="space-y-4">
+                    <img src="https://mayorstudio.xyz/i/MAdT/file_00000000ee4071f4a51478bb3dcacf02.png" alt="Logo"
+                        class="h-16 w-auto">
+                    <p class="text-cyan-200/60 text-sm">صناع محتوى الألعاب والتحديات الرقمية</p>
+                </div>
+
+                <div>
+                    <h4 class="text-cyan-400 font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2 text-cyan-200/60">
+                        <li><a href="#" class="hover:text-cyan-400 transition-colors">الرئيسية</a></li>
+                        <li><a href="#" class="hover:text-cyan-400 transition-colors">من نحن</a></li>
+                        <li><a href="#" class="hover:text-cyan-400 transition-colors">المحتوى</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-cyan-400 font-bold mb-4">تواصل معنا</h4>
+                    <ul class="space-y-2 text-cyan-200/60">
+                        <li>يوتيوب: @LegendShadow-s3h</li>
+                        <li>ديسكورد: discord.gg/kvcMdZGK5q</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-cyan-400 font-bold mb-4">النشرة البريدية</h4>
+                    <div class="flex gap-2">
+                        <input type="email" placeholder="بريدك الإلكتروني"
+                            class="flex-1 bg-cyan-900/30 border border-cyan-700/30 rounded-lg px-4 py-2 text-white placeholder-cyan-400/50 focus:outline-none focus:border-cyan-500">
+                        <button class="px-4 py-2 bg-cyan-600 rounded-lg hover:bg-cyan-500 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-cyan-900/30 pt-8 text-center text-cyan-200/40 text-sm">
+                <p>© 2024 Legend Shadow. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Three.js 3D Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Create particles
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i += 3) {
+            // Position
+            posArray[i] = (Math.random() - 0.5) * 50;
+            posArray[i + 1] = (Math.random() - 0.5) * 50;
+            posArray[i + 2] = (Math.random() - 0.5) * 50;
+
+            // Colors (cyan/teal palette)
+            colorArray[i] = 0.08 + Math.random() * 0.05;     // R
+            colorArray[i + 1] = 0.45 + Math.random() * 0.1;    // G
+            colorArray[i + 2] = 0.53 + Math.random() * 0.1;    // B
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.05,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Add wireframe geometric shapes
+        const geometry1 = new THREE.IcosahedronGeometry(2, 0);
+        const material1 = new THREE.MeshBasicMaterial({
+            color: 0x167488,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.3
+        });
+        const shape1 = new THREE.Mesh(geometry1, material1);
+        shape1.position.set(-10, 5, -10);
+        scene.add(shape1);
+
+        const geometry2 = new THREE.OctahedronGeometry(1.5, 0);
+        const material2 = new THREE.MeshBasicMaterial({
+            color: 0x0B5667,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.3
+        });
+        const shape2 = new THREE.Mesh(geometry2, material2);
+        shape2.position.set(10, -5, -15);
+        scene.add(shape2);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x167488, 0.5);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0x00d4ff, 1, 100);
+        pointLight.position.set(0, 0, 0);
+        scene.add(pointLight);
+
+        camera.position.z = 30;
+
+        // Mouse interaction
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Rotate particles
+            particlesMesh.rotation.y += 0.001;
+            particlesMesh.rotation.x += 0.0005;
+
+            // Rotate shapes
+            shape1.rotation.x += 0.01;
+            shape1.rotation.y += 0.01;
+            shape2.rotation.x -= 0.01;
+            shape2.rotation.y -= 0.01;
+
+            // Mouse parallax
+            particlesMesh.rotation.y += mouseX * 0.0005;
+            particlesMesh.rotation.x += mouseY * 0.0005;
+
+            // Pulse effect
+            const time = Date.now() * 0.001;
+            shape1.scale.setScalar(1 + Math.sin(time) * 0.1);
+            shape2.scale.setScalar(1 + Math.cos(time) * 0.1);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Animate sections on scroll
+        gsap.utils.toArray('section').forEach((section, i) => {
+            gsap.from(section, {
+                scrollTrigger: {
+                    trigger: section,
+                    start: 'top 80%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 0,
+                y: 50,
+                duration: 1,
+                ease: 'power3.out'
+            });
+        });
+
+        // Character parallax
+        gsap.to('.character-container', {
+            scrollTrigger: {
+                trigger: '#home',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 1
+            },
+            y: 100,
+            rotation: 5
+        });
+
+        // Text scramble effect on load
+        const glitchText = document.querySelector('.glitch');
+        if (glitchText) {
+            gsap.from(glitchText, {
+                duration: 2,
+                opacity: 0,
+                scale: 0.9,
+                ease: 'elastic.out(1, 0.3)',
+                delay: 0.5
+            });
+        }
+
+        // Particle burst on click
+        document.addEventListener('click', (e) => {
+            createParticleBurst(e.clientX, e.clientY);
+        });
+
+        function createParticleBurst(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                document.body.appendChild(particle);
+
+                const angle = (Math.PI * 2 * i) / 8;
+                const velocity = 100;
+
+                gsap.to(particle, {
+                    x: Math.cos(angle) * velocity,
+                    y: Math.sin(angle) * velocity,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    onComplete: () => particle.remove()
+                });
+            }
+        }
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Dynamic cursor glow
+        const cursor = document.createElement('div');
+        cursor.style.cssText = `
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(22,116,136,0.5) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s;
+        `;
+        document.body.appendChild(cursor);
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+        });
+
+        document.addEventListener('mousedown', () => {
+            cursor.style.transform = 'scale(0.8)';
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursor.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+
+</html>
